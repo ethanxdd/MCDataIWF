@@ -5,6 +5,7 @@ import java.net.SocketException;
 import java.util.Timer;
 
 
+/** 一通通話的 RTP socket 與 RTP 保持連線封包（{@link MeaninglessSender}）。由 {@link MediaSipSession} 持有。 */
 public class MediaSessionState {
     public static final int SOMEONE_TALKING = 1;
     public static final int IDLE = 2;
@@ -46,6 +47,7 @@ public class MediaSessionState {
             this.connectTimer = null;
         }
         this.stopSendPacketWhenIdle();
+        System.out.println("[changestateand]"+stateToChange+",ip "+this.localip);
         switch (stateToChange) {
             case 1: {
                 if (isEmergency) {
@@ -124,7 +126,7 @@ public class MediaSessionState {
     }
 
     private void startSendPacketWhenIdle() {
-//    	System.out.println("[startSendPacketWhenIdle]"+this.rtpMeaninglessSender);
+    	System.out.println("[startSendPacketWhenIdle]");
         if (this.rtpMeaninglessSender == null) {
             String ip = this.mediaSipSession.getPeerInfo().getPeerIp();
             int port = this.mediaSipSession.getPeerInfo().getPeerRtpPort();
@@ -133,16 +135,7 @@ public class MediaSessionState {
                 this.rtpSocket.setReuseAddress(true);
                 this.rtpMeaninglessSender = new MeaninglessSender(this.rtpSocket, ip, port);
                 this.rtpMeaninglessSender.setTag("SendPacketWhenIdle Meaningless send");
-//                this.rtpMeaninglessSender.start();
-                
-//                String wsUrl = "wss://192.168.0.36:9091/ws";
-//        		System.out.println("[wsurl] " + wsUrl); // 建立 Helper 實例並連線
-//        		WebSocketHelper helper = new WebSocketHelper();
-//        		helper.connect(wsUrl);
-//        		this.rtpMeaninglessSender.setOnUdpPacketListener(helper);
-//                System.out.println("[MeaninglessSender] rtp socket...");
-                this.rtpMeaninglessSender.start();
-//                helper.eov(wsUrl);
+
             }
             catch (SocketException e2) {
                 e2.printStackTrace();

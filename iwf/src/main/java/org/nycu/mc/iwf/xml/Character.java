@@ -1,5 +1,6 @@
 package org.nycu.mc.iwf.xml;
 
+/** XML 文字節點。與 java.lang.Character 同名，使用時要注意 import。 */
 public class Character {
     private char[] ch;
     private int start;

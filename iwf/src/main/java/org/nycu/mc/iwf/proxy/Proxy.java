@@ -6,33 +6,19 @@ import java.net.SocketException;
 import org.nycu.mc.iwf.Session.MediaSipSession;
 
 
-public class Proxy
-extends Thread {
+/** 一通通話的 RTCP 端（{@link RTCPProxy}）。RTP socket 由 {@code redirect.handler} 持有。 */
+public class Proxy {
     private static final String TAG = "Proxy";
-    private static Proxy instance;
     private RTPProxy rtpProxy;
     private RTCPProxy rtcpProxy;
     private int lastSeq;
     private String stunServer;
 
-    private Proxy() {
-        instance = this;
-    }
-
-    public static Proxy getInstance() {
-        if (instance == null) {
-            return new Proxy();
-        }
-        return instance;
+    public Proxy() {
     }
 
     public void setting(String localIp, int port, String stunServer) throws SocketException {
         this.rtcpProxy = new RTCPProxy(localIp, port, stunServer);
-    }
-
-    @Override
-    public void run() {
-        this.startProxy();
     }
 
     public void startProxy() {
@@ -48,7 +34,6 @@ extends Thread {
         }
         this.rtpProxy = null;
         this.rtcpProxy = null;
-        instance = null;
     }
 
     public void sendRtcpRequest(MediaSipSession mediaSipSession, int priority) {

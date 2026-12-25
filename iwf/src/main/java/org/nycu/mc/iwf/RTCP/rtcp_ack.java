@@ -1,6 +1,7 @@
 package org.nycu.mc.iwf.RTCP;
 
 
+/** MCPT Ack 的編碼與解析。編碼結果放在 static 欄位，不可多執行緒同時建立。 */
 public class rtcp_ack
 extends Rtcp {
     public static byte[] message;

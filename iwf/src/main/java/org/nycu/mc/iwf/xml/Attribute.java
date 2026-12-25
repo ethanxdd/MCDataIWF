@@ -1,6 +1,7 @@
 package org.nycu.mc.iwf.xml;
 
 
+/** XML 屬性（名稱與值）。 */
 public class Attribute {
     private String uri;
     private String localName;

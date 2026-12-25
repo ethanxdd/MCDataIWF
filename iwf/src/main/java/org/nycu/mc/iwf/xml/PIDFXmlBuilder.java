@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream;
 
 import org.xml.sax.SAXException;
 
+/** 把 {@link Pidf} 轉成 presence PUBLISH 的 XML。 */
 public class PIDFXmlBuilder {
     private Pidf pidf;
     private XMLBuilder xmlBuilder;

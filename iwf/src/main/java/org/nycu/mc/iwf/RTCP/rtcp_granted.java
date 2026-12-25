@@ -2,6 +2,7 @@ package org.nycu.mc.iwf.RTCP;
 
 import java.nio.ByteBuffer;
 
+/** Floor Granted 的編碼與解析：取得發言權，收到後才能送語音。 */
 public class rtcp_granted
 extends Rtcp {
     public byte[] message;

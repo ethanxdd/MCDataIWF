@@ -15,11 +15,12 @@ import javax.xml.transform.stream.StreamResult;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
+/** 產生 MCData 的 resource-lists XML（對象）。標籤要與 server、App 一致。 */
 public class try_mcdataresource_factory {	
 	
 	public String string_try_mcdataresource_factory(String request_type, String receiver) {
 	    String Strresult = "";
-	    DocumentBuilderFactory docFactory = DocumentBuilderFactory.newInstance();
+	    DocumentBuilderFactory docFactory = XmlFactories.doc();
 	    try {
 	      DocumentBuilder docBuilder = docFactory.newDocumentBuilder();
 	      Document doc = docBuilder.newDocument();
@@ -36,7 +37,7 @@ public class try_mcdataresource_factory {
 	      
 	      
 	      /////
-	      TransformerFactory transformerFactory = TransformerFactory.newInstance();
+	      TransformerFactory transformerFactory = XmlFactories.transformer();
 	      Transformer transformer = transformerFactory.newTransformer();
 	      DOMSource source = new DOMSource(doc);
 	      StringWriter writer = new StringWriter();

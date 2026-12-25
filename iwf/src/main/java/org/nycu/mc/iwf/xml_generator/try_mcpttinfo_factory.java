@@ -15,6 +15,7 @@ import javax.xml.transform.stream.StreamResult;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
+/** 產生群組通話使用的 mcptt-info XML。標籤要與 server、App 一致。 */
 public class try_mcpttinfo_factory {
     public String string_try_mcpttinfo_factory(String request_type, String client_id) {
         String Strresult = "";

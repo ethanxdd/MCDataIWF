@@ -10,6 +10,10 @@ import org.nycu.mc.iwf.Session.PermissionState;
 import org.nycu.mc.iwf.network.StunRequestInfo;
 
 
+/**
+ * 一通通話的 RTCP socket 與收訊執行緒，建立時以 STUN 取得對外位址。
+ * sendRequest / sendRelease 是舊的發言權傳送方式，現在使用 {@link FloorControl}。
+ */
 public class RTCPProxy {
     private int port;
     private String pIp;
@@ -25,9 +29,15 @@ public class RTCPProxy {
         this.port = Port2 + 1;
         this.pIp = null;
         this.pPort = 0;
+        System.out.println("[socket]"+localIp+", "+this.port);
         InetSocketAddress address = new InetSocketAddress(localIp, this.port);
         this.rtcpSocket = new DatagramSocket(null);
-        this.rtcpSocket.bind(address);
+        try {
+            this.rtcpSocket.bind(address);
+        } catch (SocketException e) {
+            this.rtcpSocket.close();
+            throw e;
+        }
         StunRequestInfo stunRequestInfo = new StunRequestInfo(this.rtcpSocket, stunServer);
         stunRequestInfo.establish();
         if (stunRequestInfo.isEstablishmentSuccess()) {
@@ -35,13 +45,20 @@ public class RTCPProxy {
             this.pPort = stunRequestInfo.getResponsePort();
         }
         this.rtcpThread = new RTCPThread(this.rtcpSocket);
+
+//        System.out.println("[initialize]thread"+ this.rtcpThread );
         this.rtcpThread.setName("RTCPThread");
         this.rtcpThread.start();
     }
 
     public void start() {
+    	
         this.rtcpThread.start();
-        this.rtcpThread.run();
+        // run() 是接收迴圈，要在自己的執行緒跑；原本直接呼叫會一直佔住 SIP 收訊執行緒
+        Thread t = new Thread(this.rtcpThread::run, "RTCPReceiver");
+        t.setDaemon(true);
+        t.start();
+        System.out.println("[]rtcpproxy]"+pPort);
     }
 
     public DatagramSocket getRTCPSocket() {
@@ -60,7 +77,7 @@ public class RTCPProxy {
         if (this.pIp != null) {
             return this.pIp;
         }
-        return this.rtcpSocket.getLocalAddress().toString();
+        return this.rtcpSocket.getLocalAddress().getHostAddress();
     }
 
     public int getPublicPort() {
@@ -71,7 +88,7 @@ public class RTCPProxy {
     }
 
     public RTCPThread getRTCPThread() {
-    	System.out.println("[getRTCPThread]");
+//    	System.out.println("[getRTCPThread]");
         return this.rtcpThread;
     }
 
@@ -85,7 +102,7 @@ public class RTCPProxy {
     }
 
     public void sendRequest(MediaSipSession mediaSipSession, int priority) {
-        String peerIp = mediaSipSession.getPeerInfo().getPeerIp();
+        String peerIp = mediaSipSession.getPeerInfo().getPeerRtcpIp();
         int peerPort = mediaSipSession.getPeerInfo().getPeerRtcpPort();
         PermissionState permissionState = MediaSipSession.getPermissionState();
         RTCPSender sender = new RTCPSender(peerIp, peerPort, this.rtcpSocket, 0, permissionState);
@@ -95,7 +112,7 @@ public class RTCPProxy {
     }
 
     public void sendRelease(MediaSipSession mediaSipSession, int lastSeq) {
-        String peerIP = mediaSipSession.getPeerInfo().getPeerIp();
+        String peerIP = mediaSipSession.getPeerInfo().getPeerRtcpIp();
         int peerPort = mediaSipSession.getPeerInfo().getPeerRtcpPort();
         PermissionState permissionState = MediaSipSession.getPermissionState();
         RTCPSender sender = new RTCPSender(peerIP, peerPort, this.rtcpSocket, 4, permissionState);
@@ -105,7 +122,7 @@ public class RTCPProxy {
     }
 
     public void sendRtcpQueueRequest(MediaSipSession mediaSipSession) {
-        String peerIP = mediaSipSession.getPeerInfo().getPeerIp();
+        String peerIP = mediaSipSession.getPeerInfo().getPeerRtcpIp();
         int peerPort = mediaSipSession.getPeerInfo().getPeerRtcpPort();
         PermissionState permissionState = MediaSipSession.getPermissionState();
         RTCPSender sender = new RTCPSender(peerIP, peerPort, this.rtcpSocket, 8, permissionState);

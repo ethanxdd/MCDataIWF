@@ -13,6 +13,7 @@ import javax.xml.transform.stream.StreamResult;
 import org.xml.sax.SAXException;
 import org.xml.sax.helpers.AttributesImpl;
 
+/** 依 {@link Element} 產生 XML 的基底類別。 */
 public class XMLBuilder {
     private static String TAG = "XMLBuilder";
     private ByteArrayOutputStream outputStream;

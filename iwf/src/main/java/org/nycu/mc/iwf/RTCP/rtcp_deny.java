@@ -2,6 +2,7 @@ package org.nycu.mc.iwf.RTCP;
 
 import java.nio.ByteBuffer;
 
+/** Floor Deny 的編碼與解析：發言權要求被拒絕。 */
 public class rtcp_deny
 extends Rtcp {
     public byte[] message;

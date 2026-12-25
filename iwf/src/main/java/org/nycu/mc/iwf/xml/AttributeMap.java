@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 
+/** XML 元素的屬性集合。 */
 public class AttributeMap {
     private Map<String, Attribute> attrMap = new HashMap<String, Attribute>();
 

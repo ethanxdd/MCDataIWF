@@ -1,5 +1,6 @@
 package org.nycu.mc.iwf.RTCP;
 
+/** 組合 RTCP 欄位的位元與長度工具，供 rtcp_* 類別使用。 */
 public class message_tools {
     public void bits_to_bytes(byte[] header, int id, byte b2) {
         int n2 = id;

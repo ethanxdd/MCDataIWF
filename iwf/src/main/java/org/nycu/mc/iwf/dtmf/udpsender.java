@@ -8,6 +8,7 @@ import java.net.InetSocketAddress;
 import java.net.SocketException;
 import java.net.UnknownHostException;
 
+/** 舊程式，目前沒有使用。原本用於傳送 DTMF。 */
 public class udpsender {
     public String EMRIP;
     public int EMRPort;

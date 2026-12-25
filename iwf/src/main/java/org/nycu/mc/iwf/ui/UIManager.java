@@ -9,6 +9,7 @@ import javax.swing.*;
 import java.util.HashMap;
 import java.util.Map;
 
+/** 每個使用者保留一個 {@link UserUI}，關閉後再開啟會重複使用同一個視窗。 */
 public class UIManager {
     private Map<String, UserUI> uiMap = new HashMap<>();
 

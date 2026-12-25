@@ -10,6 +10,10 @@ import java.net.UnknownHostException;
 import org.nycu.mc.iwf.Session.PermissionState;
 
 
+/**
+ * 以獨立執行緒送出一個 RTCP 封包。目前用於回覆 server 的 Connect 等訊息；
+ * 發言權的 Request / Release 由 {@code FloorControl} 直接送，不經過這裡。
+ */
 public class RTCPSender
 extends Thread {
     private String peerAddress;

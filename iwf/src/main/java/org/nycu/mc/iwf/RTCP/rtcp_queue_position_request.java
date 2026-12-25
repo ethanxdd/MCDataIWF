@@ -1,5 +1,6 @@
 package org.nycu.mc.iwf.RTCP;
 
+/** Floor Queue Position Request 的編碼與解析：查詢排隊位置。 */
 public class rtcp_queue_position_request
 extends Rtcp {
     public byte[] message;

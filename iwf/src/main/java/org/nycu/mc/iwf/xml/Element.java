@@ -2,6 +2,7 @@ package org.nycu.mc.iwf.xml;
 
 import org.xml.sax.Attributes;
 
+/** XML 元素。與 org.w3c.dom.Element 同名，使用時要注意 import。 */
 public class Element {
     public static final int START = 1001;
     public static final int END = 1002;

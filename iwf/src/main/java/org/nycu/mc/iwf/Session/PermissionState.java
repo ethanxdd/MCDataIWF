@@ -6,6 +6,7 @@ import java.util.TimerTask;
 import org.nycu.mc.iwf.proxy.Proxy;
 
 
+/** 舊的發言權狀態。目前判斷可否發話以 {@code FloorControl} 為準，這裡只供 RTCPThread、RTCPSender 相容使用。 */
 public class PermissionState {
     public static final int HAS_PERMISSION = 1;
     public static final int HAS_NO_PERMISSION = 2;
@@ -75,7 +76,7 @@ public class PermissionState {
 
             @Override
             public void run() {
-                Proxy.getInstance().sendRTCPQueueRequest(PermissionState.this.mediaSipSession);
+            	mediaSipSession.getproxy().sendRTCPQueueRequest(PermissionState.this.mediaSipSession);
             }
         }, 5000L);
     }
@@ -156,7 +157,7 @@ public class PermissionState {
                     this.permissionState.stopReleaseTimer();
                     this.cancel();
                 } else {
-                    Proxy.getInstance().sendRtcpRelease(PermissionState.this.mediaSipSession);
+                	mediaSipSession.getproxy().sendRtcpRelease(PermissionState.this.mediaSipSession);
                     ++this.count;
                 }
             } else {

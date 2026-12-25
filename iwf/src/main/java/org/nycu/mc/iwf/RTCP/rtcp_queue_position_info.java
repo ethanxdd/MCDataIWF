@@ -2,6 +2,7 @@ package org.nycu.mc.iwf.RTCP;
 
 import java.nio.ByteBuffer;
 
+/** Floor Queue Position Info 的編碼與解析：發言權要求正在排隊。 */
 public class rtcp_queue_position_info
 extends Rtcp {
     public byte[] message;

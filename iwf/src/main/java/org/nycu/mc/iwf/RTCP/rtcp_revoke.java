@@ -4,6 +4,7 @@ import java.nio.ByteBuffer;
 
 
 
+/** Floor Revoke 的編碼與解析：server 收回發言權。 */
 public class rtcp_revoke
 extends Rtcp {
     public byte[] message;

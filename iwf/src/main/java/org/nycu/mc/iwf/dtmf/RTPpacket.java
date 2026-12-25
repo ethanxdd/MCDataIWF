@@ -2,6 +2,7 @@ package org.nycu.mc.iwf.dtmf;
 
 import java.util.Random;
 
+/** 舊程式，目前沒有使用。原本用於傳送 DTMF。 */
 public class RTPpacket {
     private static Random sRandom = new Random();
     private byte[] packet;

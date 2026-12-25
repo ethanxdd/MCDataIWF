@@ -3,6 +3,7 @@ package org.nycu.mc.iwf.RTCP;
 import java.nio.ByteBuffer;
 
 
+/** Floor Taken 的編碼與解析：有人取得發言權。 */
 public class rtcp_taken
 extends Rtcp {
     public byte[] message;

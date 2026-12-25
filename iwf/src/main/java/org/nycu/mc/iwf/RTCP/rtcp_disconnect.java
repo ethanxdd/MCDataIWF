@@ -1,5 +1,6 @@
 package org.nycu.mc.iwf.RTCP;
 
+/** MCPC Disconnect 的編碼與解析：通話已不可用。 */
 public class rtcp_disconnect
 extends Rtcp {
     public byte[] message;

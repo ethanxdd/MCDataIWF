@@ -2,6 +2,7 @@ package org.nycu.mc.iwf.proxy;
 
 import java.net.InetAddress;
 
+/** 舊的 RTP session 介面，沒有實作。 */
 public interface RtpSession {
     public int getCodecId();
 

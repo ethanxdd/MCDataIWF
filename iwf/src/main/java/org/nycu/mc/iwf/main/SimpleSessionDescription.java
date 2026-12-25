@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.Locale;
 
 
+/** SDP 的產生與解析工具，由 {@code MCDataClient} 使用。 */
 public class SimpleSessionDescription {
     private final Fields mFields = new Fields("voscbtka");
     private final ArrayList<Media> mMedia = new ArrayList();

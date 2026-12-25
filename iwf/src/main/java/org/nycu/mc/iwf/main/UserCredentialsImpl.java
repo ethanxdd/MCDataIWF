@@ -2,6 +2,7 @@ package org.nycu.mc.iwf.main;
 
 import gov.nist.javax.sip.clientauthutils.UserCredentials;
 
+/** JAIN-SIP 認證用的帳號、網域與密碼。 */
 public class UserCredentialsImpl
 implements UserCredentials {
     private String userName;

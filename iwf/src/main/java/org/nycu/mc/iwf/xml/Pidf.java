@@ -3,6 +3,7 @@ package org.nycu.mc.iwf.xml;
 import java.util.ArrayList;
 import java.util.List;
 
+/** presence PUBLISH 的內容（PIDF）。 */
 public class Pidf {
     public static final String STATUS_OPEN = "open";
     public static final String STATUS_CLOSED = "closed";

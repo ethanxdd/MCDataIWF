@@ -1,6 +1,7 @@
 package org.nycu.mc.iwf.dtmf;
 
 
+/** 舊程式，目前沒有使用。原本用於傳送 DTMF。 */
 public class dtmfSender
 extends Thread {
     private int event;

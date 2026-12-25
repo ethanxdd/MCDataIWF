@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Random;
 
 
+/** MCPTT floor control 訊息（RTCP APP 封包）的共用部分：標頭、訊息代碼與欄位解析。各訊息由 rtcp_* 子類別實作。 */
 public class Rtcp {
     public byte[] header;
     public byte[] databuffer;

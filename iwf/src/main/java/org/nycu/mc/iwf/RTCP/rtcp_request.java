@@ -2,6 +2,7 @@ package org.nycu.mc.iwf.RTCP;
 
 import java.nio.ByteBuffer;
 
+/** Floor Request 的編碼與解析：要求發言權，由 {@code FloorControl} 送出。 */
 public class rtcp_request
 extends Rtcp {
     public byte[] message;

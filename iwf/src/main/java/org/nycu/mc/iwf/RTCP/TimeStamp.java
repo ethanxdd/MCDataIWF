@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 
+/** NTP 時間戳記與 Java 時間的轉換。 */
 public class TimeStamp
 implements Serializable,
 Comparable<TimeStamp> {

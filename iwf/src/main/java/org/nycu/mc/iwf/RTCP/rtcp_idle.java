@@ -2,6 +2,7 @@ package org.nycu.mc.iwf.RTCP;
 
 import java.nio.ByteBuffer;
 
+/** Floor Idle 的編碼與解析：目前沒有人發話。 */
 public class rtcp_idle
 extends Rtcp {
     public byte[] message;

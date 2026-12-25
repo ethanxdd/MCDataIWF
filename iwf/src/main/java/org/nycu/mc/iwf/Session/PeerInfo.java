@@ -3,6 +3,7 @@ package org.nycu.mc.iwf.Session;
 
 import gov.nist.javax.sip.address.SipUri;
 
+/** 一通通話的對端（server）資訊：SIP URI、tag、RTP / RTCP 位址。 */
 public class PeerInfo {
     private int peerRtpPort;
     private int peerRtcpPort;
@@ -12,6 +13,8 @@ public class PeerInfo {
     private String peerTag;
     private SipUri peerSipUri;
     private int peerSipPort;
+    private String groupuri;
+    private MySdpInfo mySdpInfo;
 
     public PeerInfo(SipUri sipUri) {
         SipUri sipUriClone = (SipUri)sipUri.clone();
@@ -50,6 +53,14 @@ public class PeerInfo {
     public void setPeerUserName(String peerUserName) {
         this.peerUserName = peerUserName;
     }
+    
+    public String getPeergroupuri() {
+        return this.groupuri;
+    }
+
+    public void setgroupuri(String groupuri) {
+        this.groupuri = groupuri;
+    }
 
     public String getPeerSipDomain() {
         return this.peerSipDomain;
@@ -85,10 +96,20 @@ public class PeerInfo {
     }
 
     public void setSDPInfo(MySdpInfo sdpInfo) {
+    	this.mySdpInfo = sdpInfo;
         this.peerIp = sdpInfo.getIp();
         this.peerRtpPort = sdpInfo.getPort();
         this.peerRtcpPort = sdpInfo.getRtcpPort();
-        System.out.println("[peeronfo] server address"+this.peerIp+", "+this.peerRtpPort+", "+this.peerRtcpPort);
+        System.out.println("[peerinfo] server address"+this.peerIp+", "+this.peerRtpPort+", "+this.peerRtcpPort);
+    }
+    
+    /** floor control（RTCP）要送到的 IP，可能與語音不同 */
+    public String getPeerRtcpIp() {
+        return this.mySdpInfo != null ? this.mySdpInfo.getRtcpIp() : this.peerIp;
+    }
+
+    public MySdpInfo getSDPInfo() {
+    	return this.mySdpInfo;
     }
 }
 

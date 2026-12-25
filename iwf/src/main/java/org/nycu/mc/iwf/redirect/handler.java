@@ -6,8 +6,10 @@ import java.net.SocketException;
 
 import org.nycu.mc.iwf.Session.MediaSipSession;
 import org.nycu.mc.iwf.network.StunRequestInfo;
+import org.nycu.mc.iwf.radio.WebSocketRouter;
 
 
+/** 一通通話的 RTP socket，建立時以 STUN 取得對外位址。其餘欄位是舊的轉送功能留下的。 */
 public class handler {
     private int BufferSize;
     private String SererIP;
@@ -31,6 +33,7 @@ public class handler {
     MediaSipSession mediasession;
     private String localip;
     public int direction;
+    public WebSocketRouter router;
 
     public void setAllParm(int buffer_size, String ServerIP, int ServerPort, String card1IP, int card1Port, String card2IP, int card2Port, String E_mIP, int E_mPort) {
         this.setBufferSize(buffer_size);
@@ -55,6 +58,10 @@ public class handler {
         this.changemode(mode);
     }
 
+    public MediaSipSession getSession() {
+        return this.mediasession;
+    }
+
     public void setSession(MediaSipSession session) {
         this.mediasession = session;
     }
@@ -65,7 +72,12 @@ public class handler {
         this.localip = localIp;
         this.address = new InetSocketAddress(localIp, iwfPort);
         this.rtpSocket = new DatagramSocket(null);
-        this.rtpSocket.bind(this.address);
+        try {
+            this.rtpSocket.bind(this.address);
+        } catch (SocketException e) {
+            this.rtpSocket.close();
+            throw e;
+        }
         setRtpSocket(this.rtpSocket);
         this.stunRequestInfo = new StunRequestInfo(this.rtpSocket, stunServer);
         this.stunRequestInfo.establish();
@@ -76,9 +88,9 @@ public class handler {
     }
 
     public void changemode(int direction) {
-//    	System.out.println("[changemode]1");
-//        this.direction = direction;
-//        if (direction == 0) {
+    	System.out.println("[changemode]1");
+        this.direction = direction;
+        if (direction == 0) {
 //        	System.out.println("[changemode]");
 //            if (this.SendToServer != null && this.SendToServer.getThreadState()) {
 //            	System.out.println("[changemode]2");
@@ -100,7 +112,7 @@ public class handler {
 //            catch (SocketException e2) {
 //                e2.printStackTrace();
 //            }
-//        } else if (direction == 1) {
+        } else if (direction == 1) {
 //            if (this.SendToServer != null && this.SendToServer.getThreadState()) {
 //                this.ClearSendToServer();
 //            }
@@ -122,11 +134,11 @@ public class handler {
 //            catch (SocketException e3) {
 //                e3.printStackTrace();
 //            }
-//        } else if (direction == 2) {
-//        	System.out.println("[changemode]2");
+        } else if (direction == 2) {
+        	System.out.println("[changemode]2");
 //        	System.out.println("[SendToServer]2"+this.SendToServer);//null
 //        	System.out.println("[GetFromServer]2"+this.GetFromServer);//null
-//        	System.out.println("[getstate]2"+this.mediasession.getMediaSessionState().getstate());
+        	System.out.println("[getstate]2"+this.mediasession.getMediaSessionState().getstate());
 //            if (this.SendToServer != null && this.SendToServer.getThreadState()) {
 //            	System.out.println("[changemode]3");
 //                this.ClearSendToServer();
@@ -135,16 +147,16 @@ public class handler {
 //            	System.out.println("[changemode]4");
 //                this.ClearGetFromServer();
 //            }
-////            if (!this.mediasession.getMediaSessionState().getstate()) {
-////            	System.out.println("[changemode]5");
-////                this.mediasession.getMediaSessionState().setrtpSocket(this.rtpSocket);
-////                this.mediasession.getMediaSessionState().changeState(2, "", this.localip);
-////            }
-//            if(true) {
-//              this.mediasession.getMediaSessionState().setrtpSocket(this.rtpSocket);
-//              this.mediasession.getMediaSessionState().changeState(2, "", this.localip);
-//            }
-//        }
+            if (!this.mediasession.getMediaSessionState().getstate()) {//step 1
+            	System.out.println("[changemode]5");
+                this.mediasession.getMediaSessionState().setrtpSocket(this.rtpSocket);
+                this.mediasession.getMediaSessionState().changeState(2, "", this.localip);
+            }
+            if(true) {
+              this.mediasession.getMediaSessionState().setrtpSocket(this.rtpSocket);
+              this.mediasession.getMediaSessionState().changeState(2, "", this.localip);
+            }
+        }
     }
 
     public void stopThread() {
@@ -225,12 +237,13 @@ public class handler {
         return this.E_mPort;
     }
 
+    /** STUN 沒有回應時用本機位址 */
     public String getPublicAddr() {
-        return this.pIp;
+        return this.pIp != null ? this.pIp : this.rtpSocket.getLocalAddress().getHostAddress();
     }
 
     public int getPublicPort() {
-        return this.pPort;
+        return this.pPort != 0 ? this.pPort : this.rtpSocket.getLocalPort();
     }
 
 //    public void setNIC1parm(networkcard card, String IP, int Port2) {
@@ -268,5 +281,20 @@ public class handler {
     public DatagramSocket getEMRSocket() {
         return this.EMRRtpSocket;
     }
+
+	public void setrouter(WebSocketRouter router) {
+		// TODO Auto-generated method stub
+		this.router = router;
+	}
+
+//	public void sov() {
+//		System.out.println("[router]sov");
+//		this.router.sendSOV("test2");
+//	}
+//
+//	public void eov() {
+//		System.out.println("[router]eov");
+//		this.router.sendEOV("test2");		
+//	}
 }
 

@@ -1,6 +1,7 @@
 package org.nycu.mc.iwf.RTCP;
 
 
+/** MCPC Acknowledgement（回覆 Connect）的編碼與解析。編碼結果放在 static 欄位，不可多執行緒同時建立。 */
 public class rtcp_acknowledgement
 extends Rtcp {
     public static byte[] message;

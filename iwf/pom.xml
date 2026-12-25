@@ -14,6 +14,8 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>8</maven.compiler.release>
+    <maven.compiler.source>8</maven.compiler.source>
+    <maven.compiler.target>8</maven.compiler.target>
   </properties>
 
   <dependencyManagement>
@@ -40,10 +42,45 @@
       <artifactId>junit-jupiter-params</artifactId>
       <scope>test</scope>
     </dependency>
-    <dependency>
+        <dependency>
 	    <groupId>javax.sip</groupId>
 	    <artifactId>jain-sip-ri</artifactId>
 	    <version>1.3.0-91</version>
+	</dependency>
+	<dependency>
+		<groupId>org.apache.httpcomponents</groupId>
+	    <artifactId>fluent-hc</artifactId>
+	    <version>4.5.13</version>
+	</dependency>
+	<dependency>
+	    <groupId>org.apache.httpcomponents</groupId>
+	    <artifactId>httpclient</artifactId>
+	    <version>4.5.13</version>
+	</dependency>
+	<dependency>
+	    <groupId>org.apache.httpcomponents</groupId>
+	    <artifactId>httpcore</artifactId>
+	    <version>4.4.13</version>
+	</dependency>
+	<dependency>
+	    <groupId>org.apache.httpcomponents</groupId>
+	    <artifactId>httpmime</artifactId>
+	    <version>4.5.13</version>
+	</dependency>
+	<dependency>
+	    <groupId>org.apache.httpcomponents</groupId>
+	    <artifactId>httpclient-osgi</artifactId>
+	    <version>4.5.13</version>
+	</dependency>
+	<dependency>
+	    <groupId>org.apache.httpcomponents</groupId>
+	    <artifactId>httpclient-cache</artifactId>
+	    <version>4.5.13</version>
+	</dependency>
+	<dependency>
+	    <groupId>org.apache.httpcomponents</groupId>
+	    <artifactId>httpclient-win</artifactId>
+	    <version>4.5.13</version>
 	</dependency>
 	<dependency>
 	    <groupId>log4j</groupId>
@@ -54,6 +91,11 @@
 	    <groupId>org.jitsi</groupId>
 	    <artifactId>ice4j</artifactId>
 	    <version>1.0</version>
+	</dependency>
+	<dependency>
+	    <groupId>org.jsoup</groupId>
+	    <artifactId>jsoup</artifactId>
+	    <version>1.9.2</version>
 	</dependency>
 	<dependency>
 	    <groupId>javax.websocket</groupId>
@@ -123,6 +165,10 @@
         <plugin>
           <artifactId>maven-surefire-plugin</artifactId>
           <version>3.3.0</version>
+          <configuration>
+            <!-- 每個測試類別用自己的 JVM：設定是 static，由系統參數在載入時決定 -->
+            <reuseForks>false</reuseForks>
+          </configuration>
         </plugin>
         
         <plugin>

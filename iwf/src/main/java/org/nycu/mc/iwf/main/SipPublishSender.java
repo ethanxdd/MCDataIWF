@@ -1,6 +1,7 @@
 package org.nycu.mc.iwf.main;
 
 
+/** 舊程式，目前沒有使用。presence 續約由 {@code MCDataClient.startPresence} 排程。 */
 public class SipPublishSender
 extends Thread {
     private String TAG = "SipPublishSender";
@@ -24,15 +25,32 @@ extends Thread {
     public void run() {
         while (this.ctrl) {
             this.sipClient.sendPresencePublish(this.status, this.expires, this.eTag);
+//            try {
+//                if (this.expires >= 60) {
+//                    Thread.sleep((long)(this.expires / 2) * 1000L);
+//                    continue;
+//                }
+//                if (this.expires >= 60) continue;
+//            }
+//            catch (InterruptedException interruptedException) {
+//                // empty catch block
+//            }
             try {
-                if (this.expires >= 60) {
-                    Thread.sleep((long)(this.expires / 2) * 1000L);
-                    continue;
+                long sleepTime;
+                
+                // 使用 if-else 代替三元運算子
+                if (this.expires > 0) {
+                    sleepTime = (long)(this.expires / 2) * 1000L; // 正常狀況：過期時間的一半
+                } else {
+                    sleepTime = 5000L; // 安全機制：避免 expires <= 0 時發生死循環（睡 5 秒）
                 }
-                if (this.expires >= 60) continue;
+
+                Thread.sleep(sleepTime);
             }
             catch (InterruptedException interruptedException) {
-                // empty catch block
+                // 收到中斷訊號時，重新標記中斷狀態，並準備安全退出迴圈
+                Thread.currentThread().interrupt();
+                break; 
             }
         }
     }

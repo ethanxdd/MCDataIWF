@@ -26,7 +26,7 @@ package org.nycu.mc.iwf.xml_generator;
 /*  25 */     List<String> grouptoken = new ArrayList<>();
 /*     */     try {
 /*  27 */       File inputFile = new File("pidf.xml");
-/*  28 */       DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+/*  28 */       DocumentBuilderFactory dbFactory = XmlFactories.parser();
 /*  29 */       DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
 /*  30 */       Document doc = dBuilder.parse(inputFile);
 /*  31 */       doc.getDocumentElement().normalize();
@@ -48,7 +48,7 @@ package org.nycu.mc.iwf.xml_generator;
 
 /*     */   public String try_pidf_pid_get() {
 /*  48 */     File inputFile = new File("pidf.xml");
-/*  49 */     DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+/*  49 */     DocumentBuilderFactory dbFactory = XmlFactories.parser();
 /*     */     
 /*  51 */     String token = null;
 /*     */     try {
@@ -66,7 +66,7 @@ package org.nycu.mc.iwf.xml_generator;
 
 /*     */   public String try_mcptt_info_get() {
 /*  65 */     File inputFile = new File("mcpttinfo.xml");
-/*  66 */     DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+/*  66 */     DocumentBuilderFactory dbFactory = XmlFactories.parser();
 /*     */     
 /*  68 */     String token = null;
 /*     */     try {
@@ -87,7 +87,7 @@ package org.nycu.mc.iwf.xml_generator;
 /*  84 */     List<String> grouptoken = new ArrayList<>();
 /*     */     try {
 /*  86 */       InputSource is = new InputSource(new StringReader(xmlcontext));
-/*  87 */       DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+/*  87 */       DocumentBuilderFactory dbFactory = XmlFactories.parser();
 /*  88 */       DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
 /*  89 */       Document doc = dBuilder.parse(is);
 /*  90 */       doc.getDocumentElement().normalize();
@@ -110,7 +110,7 @@ package org.nycu.mc.iwf.xml_generator;
 
 /*     */   public String string_try_pidf_pid_get(String xmlcontext) {
 /* 108 */     InputSource is = new InputSource(new StringReader(xmlcontext));
-/* 109 */     DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+/* 109 */     DocumentBuilderFactory dbFactory = XmlFactories.parser();
 /*     */     
 /* 111 */     String token = null;
 /*     */     try {
@@ -127,7 +127,7 @@ package org.nycu.mc.iwf.xml_generator;
 /*     */   }
 /*     */   public String string_try_mcptt_info_get(String xmlcontext) {
 /* 125 */     InputSource is = new InputSource(new StringReader(xmlcontext));
-/* 126 */     DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+/* 126 */     DocumentBuilderFactory dbFactory = XmlFactories.parser();
 /*     */     
 /* 128 */     String token = null;
 /*     */     try {
@@ -149,7 +149,7 @@ package org.nycu.mc.iwf.xml_generator;
 /*     */   
 /*     */   public String string_try_mcptt_info_get_each_element(String xmlcontext, String title) {
 /* 147 */     InputSource is = new InputSource(new StringReader(xmlcontext));
-/* 148 */     DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+/* 148 */     DocumentBuilderFactory dbFactory = XmlFactories.parser();
 /*     */     
 /* 150 */     String token = null;
 /*     */     try {
@@ -166,7 +166,7 @@ package org.nycu.mc.iwf.xml_generator;
 /*     */   }
 
 		public String string_try_mcdata_payload(String xmlcontext) {
-/* 147 */     DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+/* 147 */     DocumentBuilderFactory dbFactory = XmlFactories.parser();
 /*     */     String boundary = "--boundary1"; // 边界标识符
 				String[] parts = xmlcontext.split(boundary);
 				String token = null;
@@ -195,12 +195,35 @@ package org.nycu.mc.iwf.xml_generator;
 				    	} 
 				    }
 			    }
-				System.out.println("[payload]"+token);
+//				System.out.println("[payload]"+token);
 /* 161 */     return token;
 		}
 		
+		public String string_try_mcdata_resource_receiver(String xmlcontext) {
+		    DocumentBuilderFactory dbFactory = XmlFactories.parser();
+		    String receiver = null;
+		    try {
+		        DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
+		        Document doc = dBuilder.parse(new InputSource(new StringReader(xmlcontext)));
+		        
+		        // 取得所有 <entry> 標籤
+		        NodeList entryNodes = doc.getElementsByTagName("entry");
+		        if (entryNodes.getLength() > 0) {
+		            Element entryElement = (Element) entryNodes.item(0); // 這裡只取第一個，如果你要全部可以用 List
+		            receiver = entryElement.getAttribute("uri");
+		        } else {
+		            throw new Exception("No <entry> element found in XML.");
+		        }
+		    } catch (Exception e) {
+		        e.printStackTrace();
+		    }
+		    System.out.println("[receiver] " + receiver);
+		    return receiver;
+		}
+
+		
 	public String string_try_mcdata_payload_content_type(String xmlcontext) {
-/* 147 */     DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+/* 147 */     DocumentBuilderFactory dbFactory = XmlFactories.parser();
 /*     */     String boundary = "--boundary1"; // 边界标识符
 				String[] parts = xmlcontext.split(boundary);
 				String token = null;
@@ -234,7 +257,7 @@ package org.nycu.mc.iwf.xml_generator;
 /*     */ }
 	
 	public String string_try_mcdata_signalling_senderid(String xmlcontext) {
-		/* 147 */     DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+		/* 147 */     DocumentBuilderFactory dbFactory = XmlFactories.parser();
 		/*     */     String boundary = "--boundary1"; // 边界标识符
 						String[] parts = xmlcontext.split(boundary);
 						String token = null;
@@ -263,18 +286,20 @@ package org.nycu.mc.iwf.xml_generator;
 						    	} 
 						    }
 					    }
-						System.out.println("[senderid]"+token);
+//						System.out.println("[senderid]"+token);
 		/* 161 */     return token;
 		/*     */ }
 	
 	public String string_try_mcdata_signalling_conversationid(String xmlcontext) {
-		DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+		DocumentBuilderFactory dbFactory = XmlFactories.parser();
 		String boundary = "--boundary1"; // 边界标识符
 		String[] parts = xmlcontext.split(boundary);
 		String token = null;
 		// 遍历每个部分
 		for (String part : parts) {
+//			System.out.println("[part]"+part);
 		    if (part.contains("Content-Type: application/vnd.3gpp.mcdata-signalling")) {
+//		    	System.out.println("[part]"+part);
 		    	int xmlStart = part.indexOf("<?xml");
 		        if (xmlStart != -1) {
 		        	part=part.substring(xmlStart).trim();
@@ -295,19 +320,19 @@ package org.nycu.mc.iwf.xml_generator;
 				} 
 		    }
 	    }
-		System.out.println("[conversationid]"+token);
+//		System.out.println("[conversationid]"+token);
 		return token;
     }
 	
 	public String string_try_mcdata_signalling_mandatory(String xmlcontext) {
-		DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+		DocumentBuilderFactory dbFactory = XmlFactories.parser();
 		String boundary = "--boundary1"; // 边界标识符
 		String[] parts = xmlcontext.split(boundary);
 		String token = "false";
 		// 遍历每个部分
 		for (String part : parts) {
 		    if (part.contains("Content-Type: application/vnd.3gpp.mcdata-signalling")) {
-		    	System.out.println("[sigfd]"+part);
+//		    	System.out.println("[sigfd]"+part);
 		    	int xmlStart = part.indexOf("<?xml");
 		        if (xmlStart != -1) {
 		        	part=part.substring(xmlStart).trim();
@@ -329,12 +354,12 @@ package org.nycu.mc.iwf.xml_generator;
 				} 
 		    }
 	    }
-		System.out.println("[conversationid]"+token);
+//		System.out.println("[conversationid]"+token);
 		return token;
     }
 	
 	public String string_try_mcdata_notification(String xmlcontext) {
-		DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+		DocumentBuilderFactory dbFactory = XmlFactories.parser();
 		String boundary = "--boundary1"; // 边界标识符
 		String[] parts = xmlcontext.split(boundary);
 		String token = "false";
@@ -365,7 +390,7 @@ package org.nycu.mc.iwf.xml_generator;
     }
 	
 	public String string_try_mcdata_sender(String xmlcontext) {
-		DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+		DocumentBuilderFactory dbFactory = XmlFactories.parser();
 		String boundary = "--boundary1"; // 边界标识符
 		String[] parts = xmlcontext.split(boundary);
 		String token = "false";
@@ -398,7 +423,7 @@ package org.nycu.mc.iwf.xml_generator;
     }
 	
 	public String string_try_mcdata_signalling_applicationid(String xmlcontext) {
-		DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+		DocumentBuilderFactory dbFactory = XmlFactories.parser();
 		String boundary = "--boundary1"; // 边界标识符
 		String[] parts = xmlcontext.split(boundary);
 		String token = "false";
@@ -427,18 +452,19 @@ package org.nycu.mc.iwf.xml_generator;
 				} 
 		    }
 	    }
-		System.out.println("[conversationid]"+token);
+//		System.out.println("[conversationid]"+token);
 		return token;
     }
 	
 	public String string_try_mcdata_signalling_payloadcontent(String xmlcontext) {
-		DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+		DocumentBuilderFactory dbFactory = XmlFactories.parser();
 		String boundary = "--boundary1"; // 边界标识符
 		String[] parts = xmlcontext.split(boundary);
 		String token = null;
 		// 遍历每个部分
 		for (String part : parts) {
 		    if (part.contains("Content-Type: application/vnd.3gpp.mcdata-signalling")) {
+//		    	System.out.println(part);
 		    	int xmlStart = part.indexOf("<?xml");
 		        if (xmlStart != -1) {
 		        	part=part.substring(xmlStart).trim();
@@ -450,7 +476,7 @@ package org.nycu.mc.iwf.xml_generator;
 			        if (dataNodes.getLength() < 2) {
 			            Element dataElement = (Element) dataNodes.item(0);
 			            token=dataElement.getTextContent(); 
-			            System.out.println("[payloadcontent]"+token);
+//			            System.out.println("[payloadcontent]"+token);
 			        } else {
 			            throw new Exception("No <paylaod> more than one in XML.");
 			        }
@@ -460,12 +486,12 @@ package org.nycu.mc.iwf.xml_generator;
 				} 
 		    }
 	    }
-		System.out.println("[conversationid]"+token);
+//		System.out.println("[conversationid]"+token);
 		return token;
     }
 	
 	public String string_try_mcdata_info_requesttype(String xmlcontext) {
-		DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+		DocumentBuilderFactory dbFactory = XmlFactories.parser();
 		String boundary = "--boundary1"; // 边界标识符
 		String[] parts = xmlcontext.split(boundary);
 		String token = null;
@@ -495,7 +521,7 @@ package org.nycu.mc.iwf.xml_generator;
 	}
 	
 	public String string_try_mcdata_info_callinguser(String xmlcontext) {
-		/* 147 */     DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+		/* 147 */     DocumentBuilderFactory dbFactory = XmlFactories.parser();
 		/*     */     String boundary = "--boundary1"; // 边界标识符
 						String[] parts = xmlcontext.split(boundary);
 						String token = null;
@@ -524,12 +550,12 @@ package org.nycu.mc.iwf.xml_generator;
 						    	} 
 						    }
 					    }
-						System.out.println("[requesttype]"+token);
+//						System.out.println("[requesttype]"+token);
 		/* 161 */     return token;
 		/*     */ }
 	
 	public String string_try_mcdata_info_groupuri(String xmlcontext) {
-/* 147 */     DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+/* 147 */     DocumentBuilderFactory dbFactory = XmlFactories.parser();
 /*     */     String boundary = "--boundary1"; // 边界标识符
 				String[] parts = xmlcontext.split(boundary);
 				String token = "null";
@@ -576,12 +602,12 @@ package org.nycu.mc.iwf.xml_generator;
 				    	} 
 				    }
 			    }
-				System.out.println("[groupuri]"+token);
+//				System.out.println("[groupuri]"+token);
 /* 161 */     return token;
 /*     */ }
 
 	public String string_try_mcdata_sdp(String xmlcontext) {
-//		DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+//		DocumentBuilderFactory dbFactory = XmlFactories.parser();
 		String boundary = "--boundary1"; // 边界标识符
 			String[] parts = xmlcontext.split(boundary);
 			String token = null;
@@ -600,7 +626,7 @@ package org.nycu.mc.iwf.xml_generator;
 	}
 	
 	public String string_try_mcdata_sdp2(String xmlcontext) {
-//		DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+//		DocumentBuilderFactory dbFactory = XmlFactories.parser();
 		String boundary = "--boundary1"; // 边界标识符
 			String[] parts = xmlcontext.split(boundary);
 			String token = null;
@@ -619,7 +645,7 @@ package org.nycu.mc.iwf.xml_generator;
 	}
 	
 	public String string_try_mcdata_payload_fd(String xmlcontext) {
-		DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+		DocumentBuilderFactory dbFactory = XmlFactories.parser();
 		String boundary = "--boundary1"; // 边界标识符
 		String[] parts = xmlcontext.split(boundary);
 		String token = null;
@@ -645,18 +671,18 @@ package org.nycu.mc.iwf.xml_generator;
 		    	} 
 		    }
 	    }
-		System.out.println("[payload]"+token);
+//		System.out.println("[payload]"+token);
 	    return token;
 	}
 	
 	public String string_try_mcdata_payload_fd_payload_content(String xmlcontext) {
-		DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+		DocumentBuilderFactory dbFactory = XmlFactories.parser();
 		String boundary = "--boundary1"; // 边界标识符
 		String[] parts = xmlcontext.split(boundary);
 		String token = null;
 		for (String part : parts) {
 		    if (part.contains("Content-Type: application/vnd.3gpp.mcdata-signalling")) {
-		    	System.out.println("[fdpayload]"+part);
+//		    	System.out.println("[fdpayload]"+part);
 		    	int xmlStart = part.indexOf("<?xml");
 		        if (xmlStart != -1) {
 		        	part=part.substring(xmlStart).trim();
@@ -683,7 +709,7 @@ package org.nycu.mc.iwf.xml_generator;
 	}
 	
 	public String string_try_mcdata_payload_fd_mandatory_download(String xmlcontext) {
-		DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+		DocumentBuilderFactory dbFactory = XmlFactories.parser();
 		String boundary = "--boundary1"; // 边界标识符
 		String[] parts = xmlcontext.split(boundary);
 		String token = null;
@@ -714,13 +740,13 @@ package org.nycu.mc.iwf.xml_generator;
 	}
 	
 	public String string_try_mcdata_payload_fd_useruri(String xmlcontext) {
-		DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+		DocumentBuilderFactory dbFactory = XmlFactories.parser();
 		String boundary = "--boundary1"; // 边界标识符
 		String[] parts = xmlcontext.split(boundary);
 		String token = null;
 		for (String part : parts) {
 		    if (part.contains("Content-Type: application/vnd.3gpp.mcdata-info+xml")) {
-		    	System.out.println("[fduri]"+part);
+//		    	System.out.println("[fduri]"+part);
 		    	int xmlStart = part.indexOf("<?xml");
 		        if (xmlStart != -1) {
 		        	part=part.substring(xmlStart).trim();
@@ -746,7 +772,7 @@ package org.nycu.mc.iwf.xml_generator;
 	}
 	
 	public static Object extractXmlElement(String xmlContext, String contentType, String tagName, boolean allowMultiple) {
-		DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+		DocumentBuilderFactory dbFactory = XmlFactories.parser();
 		List<String> result = new ArrayList<>();
         String boundary = "--boundary1"; // 解析 SIP 消息的边界
         String[] parts = xmlContext.split(boundary);

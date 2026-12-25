@@ -12,6 +12,7 @@ import gov.nist.javax.sip.header.To;
 import gov.nist.javax.sip.header.Via;
 import gov.nist.javax.sip.message.SIPResponse;
 
+/** 包裝收到的 SIP response，提供 tag、CSeq、SDP 等欄位。 */
 public class ResponseObject {
     private SIPResponse sipResponse;
     private static final String TAG = "ResponseObject";

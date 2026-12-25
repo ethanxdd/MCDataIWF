@@ -1,5 +1,6 @@
 package org.nycu.mc.iwf.radio;
 
+/** 舊的無線電訊息格式，沒有實際建立。 */
 public class RadioMessage {
     private String from;
     private String type;

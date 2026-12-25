@@ -1,5 +1,6 @@
 package org.nycu.mc.iwf.RTCP;
 
+/** MCPC Connect 的編碼與解析。server 用它表示通話已接通。 */
 public class rtcp_connect
 extends Rtcp {
     public static byte[] message;

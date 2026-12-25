@@ -25,6 +25,7 @@ import gov.nist.javax.sip.message.ContentImpl;
 import gov.nist.javax.sip.message.MultipartMimeContentImpl;
 import gov.nist.javax.sip.message.SIPRequest;
 
+/** 包裝收到的 SIP request，提供 Call-ID、SDP 與 multipart 各段內容。 */
 public class RequestObject {
     private static final String TAG = "RequestObject";
     SIPRequest sipRequest;
@@ -42,8 +43,8 @@ public class RequestObject {
     private String sdpText;
     private String resourceListText;
     private String groupXml;
-    private static String mcptt_info;
-    private static String pidf;
+    private String mcptt_info;
+    private String pidf;
     private Integer sdpRtpPort;
     private Integer sdpRtcpPort;
     private String sdpRtpIp;
@@ -56,6 +57,25 @@ public class RequestObject {
         this.sipRequest = (SIPRequest)request;
         this.sipFactory = SipFactory.getInstance();
         this.headerFactory = this.sipFactory.createHeaderFactory();
+        // server 送來的 request 若缺 Max-Forwards（或該行格式錯被 jain-sip 丟到 unrecognized），
+        // checkHeaders() 會丟 ParseException，整則訊息不會被處理、也不會回 200。
+        // 這裡補一個 Max-Forwards: 70 讓流程繼續，並印出診斷資訊方便對照 server 端。
+        if (this.sipRequest.getMaxForwards() == null) {
+            StringBuilder unparsed = new StringBuilder();
+            java.util.ListIterator<String> it = this.sipRequest.getUnrecognizedHeaders();
+            while (it != null && it.hasNext()) {
+                unparsed.append('[').append(it.next().trim()).append(']');
+            }
+            System.out.println("[MISSING_MAX_FORWARDS] method=" + this.sipRequest.getMethod()
+                    + " callId=" + (this.sipRequest.getCallId() == null ? "null" : this.sipRequest.getCallId().getCallId())
+                    + " cseq=" + (this.sipRequest.getCSeq() == null ? "null" : this.sipRequest.getCSeq().getSeqNumber())
+                    + " unparsedHeaders=" + unparsed);
+            try {
+                this.sipRequest.setHeader(this.headerFactory.createMaxForwardsHeader(70));
+            } catch (javax.sip.InvalidArgumentException e) {
+                e.printStackTrace();
+            }
+        }
         this.sipRequest.checkHeaders();
     }
 
@@ -141,7 +161,7 @@ public class RequestObject {
 
     public String getContentString() throws ParseException {
         if (this.sipRequest.getRawContent() != null) {
-            return new String(this.sipRequest.getRawContent());
+            return new String(this.sipRequest.getRawContent(), java.nio.charset.StandardCharsets.UTF_8);
         }
         return null;
     }
@@ -219,11 +239,11 @@ public class RequestObject {
         return null;
     }
 
-    public static String get_mcptt_info() {
+    public String get_mcptt_info() {
         return mcptt_info;
     }
 
-    public static String get_pidf() {
+    public String get_pidf() {
         return pidf;
     }
 }

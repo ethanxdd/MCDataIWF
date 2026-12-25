@@ -1,6 +1,7 @@
 package org.nycu.mc.iwf.main;
 
 
+/** 一個 SUBSCRIBE dialog 的欄位。只剩 {@code MCDataClient} 的宣告，沒有實際建立。 */
 public class SubscribeDialog {
     private String remoteName;
     private String cSeq;

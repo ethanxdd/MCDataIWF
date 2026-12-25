@@ -3,6 +3,7 @@ package org.nycu.mc.iwf.proxy;
 import java.net.DatagramSocket;
 import java.net.SocketException;
 
+/** 舊程式，沒有實際建立；{@link Proxy} 只保留欄位。 */
 public class RTPProxy {
     private static final String TAG = "RTPProxy";
     private DatagramSocket rtpSocket;

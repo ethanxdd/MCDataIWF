@@ -18,6 +18,7 @@ import org.ice4j.message.Request;
 import org.ice4j.stack.StunStack;
 import org.ice4j.stack.TransactionID;
 
+/** 用指定的 UDP socket 向 server 查詢對外 IP 與 port（STUN）。會阻塞等待回應；結束後 socket 可繼續使用。 */
 public class StunRequestInfo {
     private DatagramSocket udpSocket;
     private TransactionID transactionID;
@@ -60,6 +61,7 @@ public class StunRequestInfo {
     public void establish() {
         this.isEstablishmentSuccess = false;
         XorMappedAddressAttribute attribute = null;
+        StunStack stunStack = null;
         try {
             String host = this.stunServerHost;
             int port = this.stunServerPort;
@@ -70,7 +72,7 @@ public class StunRequestInfo {
             Request stunRequest = MessageFactory.createBindingRequest();
             byte[] traId = id.getBytes();
             stunRequest.setTransactionID(traId);
-            StunStack stunStack = agent.getStunStack();
+            stunStack = agent.getStunStack();
             agent.startConnectivityEstablishment();
             byte[] bytes = stunRequest.encode(stunStack);
             InetAddress inetAddressTest2 = InetAddress.getByName(host);
@@ -94,16 +96,12 @@ public class StunRequestInfo {
                 System.out.println("getXorMappedAddress Stun Server no response");
                 e3.printStackTrace();
                 ++this.retryCount;
-                stunStack.shutDown();
                 this.isEstablishmentSuccess = false;
-                socket.setSoTimeout(0);
                 return;
             }
-            socket.setSoTimeout(0);
             Message messagee = Message.decode(packetR2.getData(), '\u0000', '\u01f4');
             attribute = (XorMappedAddressAttribute)messagee.getAttribute(' ');
             if (attribute != null) {
-                stunStack.shutDown();
                 this.responseHost = attribute.getAddress(id.getBytes()).getHostAddress();
                 this.responsePort = attribute.getAddress(id.getBytes()).getPort();
                 this.isEstablishmentSuccess = true;
@@ -120,6 +118,18 @@ public class StunRequestInfo {
         catch (IOException e5) {
             e5.printStackTrace();
             this.isEstablishmentSuccess = false;
+        }
+        finally {
+            // 不論結果都要還原 socket 並停掉 StunStack，否則每次失敗都會留下執行緒
+            if (stunStack != null) {
+                stunStack.shutDown();
+            }
+            try {
+                this.udpSocket.setSoTimeout(0);
+            }
+            catch (IOException e6) {
+                System.err.println("[STUN] " + e6);
+            }
         }
     }
 

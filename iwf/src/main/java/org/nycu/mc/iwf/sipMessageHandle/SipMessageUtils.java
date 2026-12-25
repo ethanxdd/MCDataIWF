@@ -8,6 +8,7 @@ import gov.nist.javax.sip.Utils;
 import gov.nist.javax.sip.address.Authority;
 import gov.nist.javax.sip.address.SipUri;
 
+/** 產生 SIP URI、tag 等的工具。 */
 public class SipMessageUtils {
     public static String generateNewTag() {
         Random random = new Random();
